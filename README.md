@@ -83,6 +83,13 @@ Code blocks are highlighted in both the editor and preview using [Prism](https:/
 
 Full preferences dialog with control over every aspect: font, theme, margins, Markdown extensions, preview rendering, code highlighting, and more.
 
+To add your own themes, put `.style` editor themes in a `Themes` folder and `.css` preview themes in a `Styles` folder here, then pick them in Preferences:
+
+- **Windows** — `%APPDATA%\WinDown3000\WinDown 3000\`
+- **macOS** — `~/Library/Application Support/WinDown3000/WinDown 3000/`
+
+A theme with the same name as a bundled one replaces it.
+
 ## System Requirements
 
 - **macOS** 11.0 (Big Sur) or later
@@ -123,14 +130,15 @@ WinDown 3000 is a ground-up C++/Qt port of MacDown 3000 (Objective-C/Cocoa):
 
 ## Testing
 
-128 tests across 6 test suites run on every commit:
+161 tests across 7 test suites run on every commit:
 
 ```
-test_markdown_renderer  — 35 tests (rendering, extensions, templates)
+test_markdown_renderer  — 41 tests (rendering, extensions, templates, user styles)
 test_theme_parser       —  9 tests (theme file parsing)
-test_preferences        — 35 tests (defaults, persistence, signals)
-test_document           — 16 tests (file I/O, state management)
-test_editor             — 20 tests (editing, auto-complete, formatting)
+test_preferences        — 43 tests (defaults, persistence, signals)
+test_preferences_dialog —  6 tests (theme lists)
+test_document           — 20 tests (file I/O, state management)
+test_editor             — 29 tests (editing, auto-complete, formatting, themes)
 test_find_replace       — 13 tests (search, replace, regex)
 ```
 

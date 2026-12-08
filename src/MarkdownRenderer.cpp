@@ -4,6 +4,7 @@
 #include <QFile>
 #include <QTextStream>
 #include <QRegularExpression>
+#include <QStandardPaths>
 
 // Hoedown C headers
 #include "document.h"
@@ -110,12 +111,22 @@ QString MarkdownRenderer::buildStyleTags() const
 {
     QString tags;
 
-    // Preview CSS theme
-    QString stylePath = QStringLiteral(":/styles/%1.css").arg(m_prefs->htmlStyleName());
+    // Preview CSS theme (check user styles first, then bundled resources)
+    QString themeName = m_prefs->htmlStyleName();
+    QString userStylePath = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/Styles/") + themeName + QStringLiteral(".css");
+    QString stylePath;
+    if (QFile::exists(userStylePath)) {
+        stylePath = userStylePath;
+    } else {
+        stylePath = QStringLiteral(":/styles/%1.css").arg(themeName);
+    }
     QFile styleFile(stylePath);
     if (styleFile.open(QIODevice::ReadOnly)) {
-        tags += QStringLiteral("<style>\n%1\n</style>\n")
-                    .arg(QString::fromUtf8(styleFile.readAll()));
+        // A "</style" in a user's file would end the tag early and spill the rest
+        // of the file into the page. "<\/style" means the same thing in CSS.
+        QString css = QString::fromUtf8(styleFile.readAll());
+        css.replace(QLatin1String("</style"), QLatin1String("<\\/style"), Qt::CaseInsensitive);
+        tags += QStringLiteral("<style>\n%1\n</style>\n").arg(css);
     }
 
     // Prism syntax highlighting theme

@@ -1,10 +1,12 @@
 #include <gtest/gtest.h>
 #include <QApplication>
 #include <QSignalSpy>
+#include <QStandardPaths>
 #include <QTest>
 #include <QTextCursor>
 #include "Editor.h"
 #include "Preferences.h"
+#include "UserDataDir.h"
 
 // Requires QApplication for widget tests
 static int argc = 1;
@@ -261,8 +263,31 @@ TEST_F(EditorThemeTest, ChangingThemeUpdatesColors) {
     EXPECT_EQ(editor->palette().color(QPalette::Text), QColor("#657b83"));
 }
 
+// ---------------------------------------------------------------------------
+// User themes
+// ---------------------------------------------------------------------------
+class EditorUserThemeTest : public EditorThemeTest {
+protected:
+    UserDataDir userData;
+};
+
+TEST_F(EditorUserThemeTest, UserThemePreferredOverBundled) {
+    ASSERT_TRUE(userData.write("Themes/Solarized (Light).style", "editor\nbackground: 123456\n"));
+    EXPECT_EQ(backgroundWithTheme("Solarized (Light)"), QColor("#123456"));
+}
+
+TEST_F(EditorUserThemeTest, FallsBackToBundledTheme) {
+    EXPECT_EQ(backgroundWithTheme("Solarized (Light)"), QColor("#fdf6e3"));
+}
+
+TEST_F(EditorUserThemeTest, LoadsThemeThatIsNotBundled) {
+    ASSERT_TRUE(userData.write("Themes/My Theme.style", "editor\nbackground: abcdef\n"));
+    EXPECT_EQ(backgroundWithTheme("My Theme"), QColor("#abcdef"));
+}
+
 int main(int argc, char **argv) {
-    Q_INIT_RESOURCE(windown3000); // bundled themes
+    QStandardPaths::setTestModeEnabled(true); // stay out of the real AppData
+    Q_INIT_RESOURCE(windown3000);             // bundled themes
     QApplication app(argc, argv);
     ::testing::InitGoogleTest(&argc, argv);
     return RUN_ALL_TESTS();
