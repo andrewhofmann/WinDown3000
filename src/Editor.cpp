@@ -9,6 +9,8 @@
 #include <QTextBlockFormat>
 #include <QTimer>
 #include <QPalette>
+#include <QStandardPaths>
+#include <QFile>
 
 Editor::Editor(Preferences *prefs, QWidget *parent)
     : QPlainTextEdit(parent)
@@ -38,12 +40,8 @@ void Editor::applyTheme(const EditorTheme &theme)
     pal.setColor(QPalette::Text, theme.foreground);
     pal.setColor(QPalette::Highlight, theme.selectionBackground);
     pal.setColor(QPalette::HighlightedText, theme.selectionForeground);
+    // Don't combine this with a style sheet: Qt would keep restoring the first theme's palette
     setPalette(pal);
-
-    // Caret color via stylesheet (QPalette doesn't support caret color)
-    setStyleSheet(QStringLiteral(
-        "QPlainTextEdit { selection-background-color: %1; }")
-        .arg(theme.selectionBackground.name()));
 }
 
 void Editor::applyPreferences()
@@ -66,8 +64,15 @@ void Editor::applyPreferences()
     int v = m_prefs->editorVerticalInset();
     setViewportMargins(h, v, h, 0);
 
-    // Load and apply theme
-    QString themePath = QStringLiteral(":/themes/%1.style").arg(m_prefs->editorStyleName());
+    // Load and apply theme (check user themes first, then bundled resources)
+    QString themeName = m_prefs->editorStyleName();
+    QString userThemePath = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/Themes/") + themeName + QStringLiteral(".style");
+    QString themePath;
+    if (QFile::exists(userThemePath)) {
+        themePath = userThemePath;
+    } else {
+        themePath = QStringLiteral(":/themes/%1.style").arg(themeName);
+    }
     EditorTheme theme = EditorTheme::load(themePath);
     applyTheme(theme);
 }

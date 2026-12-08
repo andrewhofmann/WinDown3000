@@ -1,7 +1,9 @@
 #include <gtest/gtest.h>
 #include <QCoreApplication>
+#include <QStandardPaths>
 #include "MarkdownRenderer.h"
 #include "Preferences.h"
+#include "UserDataDir.h"
 
 class MarkdownRendererTest : public ::testing::Test {
 protected:
@@ -316,8 +318,58 @@ TEST_F(MarkdownRendererTest, MathJaxScriptsExcludedWhenDisabled) {
     EXPECT_FALSE(html.contains("MathJax"));
 }
 
+// ---------------------------------------------------------------------------
+// User styles
+// ---------------------------------------------------------------------------
+class MarkdownRendererUserStyleTest : public MarkdownRendererTest {
+protected:
+    void SetUp() override {
+        MarkdownRendererTest::SetUp();
+        savedStyle = prefs->htmlStyleName();
+    }
+    void TearDown() override {
+        prefs->setHtmlStyleName(savedStyle);
+        MarkdownRendererTest::TearDown();
+    }
+
+    QString renderWithStyle(const QString &name) {
+        prefs->setHtmlStyleName(name);
+        return renderer->renderFullPage("Hello");
+    }
+
+    UserDataDir userData;
+    QString savedStyle;
+};
+
+TEST_F(MarkdownRendererUserStyleTest, UserStylePreferredOverBundled) {
+    ASSERT_TRUE(userData.write("Styles/Clearness.css", "body { color: #123456; }"));
+    QString html = renderWithStyle("Clearness");
+    EXPECT_TRUE(html.contains("body { color: #123456; }"));
+    EXPECT_FALSE(html.contains("#fee9cc")); // only in the bundled Clearness
+}
+
+TEST_F(MarkdownRendererUserStyleTest, FallsBackToBundledStyle) {
+    EXPECT_TRUE(renderWithStyle("Clearness").contains("#fee9cc"));
+}
+
+TEST_F(MarkdownRendererUserStyleTest, LoadsStyleThatIsNotBundled) {
+    ASSERT_TRUE(userData.write("Styles/My Style.css", "body { color: #abcdef; }"));
+    EXPECT_TRUE(renderWithStyle("My Style").contains("body { color: #abcdef; }"));
+}
+
+TEST_F(MarkdownRendererUserStyleTest, EndTagInUserStyleIsEscaped) {
+    QByteArray css = "p::after { content: \"</style>\"; }\n</STYLE ><p>spilled</p>";
+    ASSERT_TRUE(userData.write("Styles/My Style.css", css));
+    QString html = renderWithStyle("My Style");
+    EXPECT_TRUE(html.contains("content: \"<\\/style>\""));
+    // Every closing tag left in the page belongs to a <style> we opened
+    EXPECT_EQ(html.count("</style", Qt::CaseInsensitive), html.count("<style>"));
+}
+
 // Main for Qt event loop
 int main(int argc, char **argv) {
+    QStandardPaths::setTestModeEnabled(true); // stay out of the real AppData
+    Q_INIT_RESOURCE(windown3000);             // bundled themes
     QCoreApplication app(argc, argv);
     ::testing::InitGoogleTest(&argc, argv);
     return RUN_ALL_TESTS();
