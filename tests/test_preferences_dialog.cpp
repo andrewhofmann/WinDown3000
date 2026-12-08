@@ -57,9 +57,11 @@ TEST_F(PreferencesDialogTest, ListsBundledEditorThemes) {
     createDialog();
     const QStringList themes = items(editorTheme());
     for (const char *name : {
+             "Alucard", "Dracula",
              "Mou Fresh Air", "Mou Fresh Air+",
              "Mou Night", "Mou Night+",
              "Mou Paper", "Mou Paper+",
+             "Nord (Dark)", "Nord (Light)",
              "Solarized (Dark)", "Solarized (Dark)+",
              "Solarized (Light)", "Solarized (Light)+",
              "Tomorrow", "Tomorrow+", "Tomorrow Blue",
@@ -72,8 +74,10 @@ TEST_F(PreferencesDialogTest, ListsBundledPreviewStyles) {
     createDialog();
     const QStringList styles = items(previewTheme());
     for (const char *name : {
+             "Alucard", "Dracula",
              "Clearness", "Clearness Dark",
              "GitHub", "GitHub2", "GitHub-2020", "GitHub Tomorrow",
+             "Nord (Dark)", "Nord (Light)",
              "Solarized (Dark)", "Solarized (Light)"}) {
         EXPECT_TRUE(styles.contains(QString(name))) << name;
     }

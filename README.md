@@ -69,8 +69,8 @@ Code blocks are highlighted in both the editor and preview using [Prism](https:/
 
 ### Editor Features
 
-- **15 editor themes** — Tomorrow, Solarized, Mou, Writer, and more
-- **8 preview CSS themes** — GitHub, Clearness, Solarized
+- **19 editor themes** — Tomorrow, Solarized, Nord, Dracula, Mou, Writer, and more
+- **12 preview CSS themes** — GitHub, Clearness, Solarized, Nord, Dracula
 - **Auto-completion** — bracket/quote pairing, smart list continuation
 - **Find and Replace** — with regex, case-sensitive, and whole-word options
 - **Formatting toolbar** — bold, italic, headings, lists, links, code

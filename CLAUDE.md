@@ -49,8 +49,8 @@ A fast, lightweight Markdown viewer and editor for macOS and Windows, ported fro
 - `src/ThemeParser.cpp` — MacDown .style theme file parser
 
 ### Resources
-- `resources/styles/` — 8 preview CSS themes (from MacDown 3000)
-- `resources/themes/` — 15 editor themes (from MacDown 3000)
+- `resources/styles/` — 12 preview CSS themes (8 from MacDown 3000)
+- `resources/themes/` — 19 editor themes (15 from MacDown 3000)
 - `resources/extensions/` — Mermaid, Graphviz, tasklist JS
 
 ## Build
