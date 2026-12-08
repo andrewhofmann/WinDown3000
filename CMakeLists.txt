@@ -75,12 +75,6 @@ set(WINDOWN_SOURCES
     src/ThemeParser.h           src/ThemeParser.cpp
 )
 
-# Windows resource file (icon + version info)
-# resources/icons/windown3000.ico is generated from windown3000.svg
-if(WIN32)
-    list(APPEND WINDOWN_SOURCES resources/windown3000.rc)
-endif()
-
 # ---------------------------------------------------------------------------
 # Resources
 # ---------------------------------------------------------------------------
@@ -117,7 +111,10 @@ endif()
 # Application target
 # ---------------------------------------------------------------------------
 if(WIN32)
-    qt_add_executable(WinDown3000 WIN32 src/main.cpp)
+    # windown3000.rc holds the icon and version info. It has to be part of the
+    # app itself, because the linker drops resources from a static library.
+    # resources/icons/windown3000.ico is generated from windown3000.svg
+    qt_add_executable(WinDown3000 WIN32 src/main.cpp resources/windown3000.rc)
 else()
     qt_add_executable(WinDown3000 src/main.cpp)
 endif()
