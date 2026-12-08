@@ -232,7 +232,37 @@ TEST_F(EditorTest, WordCountSignalEmitted) {
     EXPECT_EQ(args.at(1).toInt(), 11); // 11 chars
 }
 
+// ---------------------------------------------------------------------------
+// Themes
+// ---------------------------------------------------------------------------
+class EditorThemeTest : public EditorTest {
+protected:
+    void SetUp() override {
+        EditorTest::SetUp();
+        savedTheme = prefs->editorStyleName();
+    }
+    void TearDown() override {
+        prefs->setEditorStyleName(savedTheme);
+        EditorTest::TearDown();
+    }
+
+    QColor backgroundWithTheme(const QString &name) {
+        prefs->setEditorStyleName(name);
+        editor->applyPreferences();
+        return editor->palette().color(QPalette::Base);
+    }
+
+    QString savedTheme;
+};
+
+TEST_F(EditorThemeTest, ChangingThemeUpdatesColors) {
+    EXPECT_EQ(backgroundWithTheme("Tomorrow+"), QColor("#2d2d2d"));
+    EXPECT_EQ(backgroundWithTheme("Solarized (Light)"), QColor("#fdf6e3"));
+    EXPECT_EQ(editor->palette().color(QPalette::Text), QColor("#657b83"));
+}
+
 int main(int argc, char **argv) {
+    Q_INIT_RESOURCE(windown3000); // bundled themes
     QApplication app(argc, argv);
     ::testing::InitGoogleTest(&argc, argv);
     return RUN_ALL_TESTS();

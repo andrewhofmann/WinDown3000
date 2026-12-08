@@ -38,12 +38,8 @@ void Editor::applyTheme(const EditorTheme &theme)
     pal.setColor(QPalette::Text, theme.foreground);
     pal.setColor(QPalette::Highlight, theme.selectionBackground);
     pal.setColor(QPalette::HighlightedText, theme.selectionForeground);
+    // Don't combine this with a style sheet: Qt would keep restoring the first theme's palette
     setPalette(pal);
-
-    // Caret color via stylesheet (QPalette doesn't support caret color)
-    setStyleSheet(QStringLiteral(
-        "QPlainTextEdit { selection-background-color: %1; }")
-        .arg(theme.selectionBackground.name()));
 }
 
 void Editor::applyPreferences()
